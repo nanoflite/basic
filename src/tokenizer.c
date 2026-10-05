@@ -132,13 +132,14 @@ token _find_registered(void)
 
 token tokenizer_get_next_token(void)
 {
-  if ( ! *tokenizer_p ) {
+  if ( tokenizer_p == NULL || *tokenizer_p == '\0') {
     return T_EOF;
   } 
 
   // Skip white space
   while ( *tokenizer_p && isspace(*tokenizer_p) ) {
     tokenizer_p++;
+    //printf("%s\n",tokenizer_p);
   } 
 
   // Check for number
@@ -150,17 +151,27 @@ token tokenizer_get_next_token(void)
       l++;
       tokenizer_next_p++;
     }
+#ifdef _WIN32
+    char *number;
+    number = malloc(l + 1);
+#else
     char number[l+1];
+#endif
     memset(number, 0, l+1);
     // strlcpy(number, tokenizer_p, sizeof(number) );
     strncpy(number, tokenizer_p, l );
     number[l] = '\0';
     tokenizer_p = tokenizer_next_p;
     float f;
-    // printf("[%s]\n", number);
+    //printf("[%s]\n", number);
     sscanf(number, "%f", &f);
-    // printf("Got float: '%f'\n", f);
+    //printf("Got float: '%f'\n", f);
     tokenizer_actual_number = f;
+
+#ifdef _WIN32
+    free(number);
+#endif
+
     return T_NUMBER;
   }
 
